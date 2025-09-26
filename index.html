@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Poll</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #74ebd5, #acb6e5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 450px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        position: relative;
+      }
+      h2 {
+        margin-bottom: 15px;
+        color: #333;
+      }
+      input {
+        padding: 10px;
+        width: 100%;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        outline: none;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      .poll {
+        margin-top: 20px;
+        display: none;
+      }
+      .option {
+        margin: 10px 0;
+      }
+      .results {
+        margin-top: 20px;
+        text-align: left;
+      }
+      .bar {
+        height: 20px;
+        background: #4caf50;
+        border-radius: 5px;
+      }
+      .voters {
+        margin-top: 20px;
+        text-align: left;
+        background: #f9f9f9;
+        padding: 10px;
+        border-radius: 8px;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+      .watermark {
+        margin-top: 15px;
+        font-size: 12px;
+        color: #777;
+        text-align: center;
+      }
+      .watermark-link {
+        color: rgb(221, 145, 5);
+        text-decoration: none;
+        font-weight: 800;
+      }
+      @media (max-width: 500px) {
+        h2 {
+          font-size: 20px;
+        }
+        button {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Quick Poll</h2>
+      <input type="text" id="username" placeholder="Enter your name" />
+      <button onclick="joinPoll()">Join Poll</button>
+
+      <div class="poll" id="pollSection">
+        <h3>Which sport do you like?</h3>
+        <div class="option">
+          <button onclick="vote('itc')">ITC</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('itcLab')">ITC Lab</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('appliedPhysics')">Applied Physics</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('labAppliedPhysics')">
+            Lab Applied Physics
+          </button>
+        </div>
+        <div class="option">
+          <button onclick="vote('ecc')">ECC</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('calculus')">Calculus</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('fop')">FOP</button>
+        </div>
+        <div class="option">
+          <button onclick="vote('fopLab')">FOP Lab</button>
+        </div>
+
+        <div class="results" id="results"></div>
+        <div class="voters" id="votersList"></div>
+      </div>
+
+      <div class="watermark">
+        Coded by
+        <a href="https://www.webwizdurrani.com/" class="watermark-link">
+          webwizdurrani
+        </a>
+      </div>
+    </div>
+
+    <script>
+      let votes = JSON.parse(localStorage.getItem("votes")) || {
+        itc: 0,
+        itcLab: 0,
+        appliedPhysics: 0,
+        labAppliedPhysics: 0,
+        ecc: 0,
+        calculus: 0,
+        fop: 0,
+        fopLab: 0,
+      };
+      let voters = JSON.parse(localStorage.getItem("voters")) || [];
+      let hasVoted = false;
+      let userName = "";
+
+      function joinPoll() {
+        const nameInput = document.getElementById("username").value.trim();
+        if (!nameInput) {
+          alert("Please enter your name before joining!");
+          return;
+        }
+        userName = nameInput;
+
+        // Check if already voted
+        const alreadyVoted = voters.find(
+          (v) => v.name.toLowerCase() === userName.toLowerCase()
+        );
+        if (alreadyVoted) {
+          hasVoted = true;
+          alert("You already voted, " + userName + "!");
+        }
+
+        document.getElementById("pollSection").style.display = "block";
+        updateResults();
+        updateVotersList();
+      }
+
+      function vote(option) {
+        if (hasVoted) {
+          alert("You already voted, " + userName + "!");
+          return;
+        }
+        votes[option]++;
+        voters.push({ name: userName, choice: option });
+        hasVoted = true;
+
+        // Save to localStorage
+        localStorage.setItem("votes", JSON.stringify(votes));
+        localStorage.setItem("voters", JSON.stringify(voters));
+
+        updateResults();
+        updateVotersList();
+      }
+
+      function updateResults() {
+        const totalVotes =
+          votes.itc +
+          votes.itcLab +
+          votes.appliedPhysics +
+          votes.labAppliedPhysics +
+          votes.ecc +
+          votes.calculus +
+          votes.fop +
+          votes.fopLab;
+        let html = `<h4>Results:</h4>`;
+        for (let [subject, count] of Object.entries(votes)) {
+          const percent = totalVotes
+            ? Math.round((count / totalVotes) * 100)
+            : 0;
+          html += `
+          <p>${subject.toUpperCase()} - ${count} votes (${percent}%)</p>
+          <div style="background:#ddd;border-radius:5px;">
+            <div class="bar" style="width:${percent}%;"></div>
+          </div>
+        `;
+        }
+        document.getElementById("results").innerHTML = html;
+      }
+
+      function updateVotersList() {
+        let html = "<h4>Voters:</h4><ul>";
+        voters.forEach((v) => {
+          html += `<li><b>${v.name}</b> → ${v.choice.toUpperCase()}</li>`;
+        });
+        html += "</ul>";
+        document.getElementById("votersList").innerHTML = html;
+      }
+
+      // Load results on page refresh
+      window.onload = () => {
+        if (voters.length > 0) {
+          document.getElementById("pollSection").style.display = "block";
+          updateResults();
+          updateVotersList();
+        }
+      };
+    </script>
+  </body>
+</html>
